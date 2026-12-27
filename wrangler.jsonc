@@ -1,0 +1,9 @@
+{
+	// La web es la carpeta docs/. Cloudflare la publica con cada cambio en main.
+	"name": "agenda-euskal-herria",
+	"compatibility_date": "2026-12-27",
+	"workers_dev": true,
+	"assets": {
+		"directory": "./docs"
+	}
+}

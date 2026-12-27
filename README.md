@@ -8,6 +8,8 @@ Prototipo de una agenda de actividades de Euskadi, Navarra e Iparralde, en euske
 
 Para regenerar la web: `python3 fuente/build.py`
 
+`wrangler.jsonc` indica a Cloudflare que publique `docs/` tal cual, sin compilar nada. Al conectar el repositorio en Cloudflare, cada cambio en `main` actualiza la web.
+
 ## Fuentes
 
 - Actividades: [Kulturklik](https://datos.gob.es/en/catalogo/a16003011-agenda-cultural-proximos-eventos1), Gobierno Vasco, Open Data Euskadi, CC BY 4.0. Muestra fija de 66 actividades, consultada el 27 de diciembre de 2026.
