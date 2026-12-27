@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Agenda Euskal Herria</title>
+<meta name="claude:search" content="Trilingual prototype of a what's-on guide for the Basque Country, Navarre and Iparralde, in Basque, Spanish and French. People edit a sentence to say who they go with, when, where and what they want, pick a day on a ruler, or choose a town and a radius in kilometres to see what is nearby, on a map or as a list. Real cultural activities appear as photo cards with their cited source and the photographer credited. Search, filters, a family profile and saved items.">
+<meta name="robots" content="noindex">
+<meta name="description" content="Euskal Herriko jardueren agenda · Agenda de actividades de Euskadi, Navarra e Iparralde · Agenda des activités du Pays basque">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Unbounded:wght@500..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#111113,#f4f4f5);--soft:light-dark(#5d5d66,#a5a5ae);--line:light-dark(#e2e2e6,#2d2d32);--tint:light-dark(#f3f3f5,#1b1b1f);--blue:light-dark(#2b3cff,#9aa5ff);--sea:light-dark(#f3f3f5,#17171a);--land:light-dark(#fff,#26262b);--on:light-dark(#fff,#0e0e10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Funnel Display',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:Unbounded,'Funnel Display',sans-serif;font-weight:600;line-height:1.14;letter-spacing:-.04em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1320px;margin:auto;padding-inline:max(16px,4vw)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding-top:6px}
+h1{font-size:clamp(30px,8.6vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:700;margin:0;padding-top:22px}h1 span{display:inline-block}.beta{font-size:14px;color:var(--soft);margin:0}
+.lang{display:flex;flex:none;margin-right:-10px}
+.lang button{border:0;background:none;width:44px;height:44px;font-size:15px;color:var(--soft)}
+.lang [aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.cred{font-size:13px;color:var(--soft)}
+.cue{margin:clamp(16px,3vw,36px) 0 10px;font-size:15px;color:var(--soft)}.cue b{display:block;color:var(--ink);font-size:18px;font-weight:600;line-height:1.3}
+.sent{font-weight:500;font-size:clamp(28px,4.4vw,56px);line-height:1.48;letter-spacing:-.025em;margin:0 0 20px;max-width:21em}
+.slot{position:relative;display:inline-block;max-width:calc(100% - .4em);white-space:normal;border-radius:.22em;color:var(--blue);background:color-mix(in srgb,var(--blue) 11%,var(--bg));padding:0 .86em 0 .24em;line-height:1.3;overflow-wrap:break-word}
+.glue{white-space:nowrap}
+.slot::after{content:"";position:absolute;right:.27em;top:50%;border:.19em solid transparent;border-top-color:currentColor;transform:translateY(-25%)}
+.slot:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.slot select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;letter-spacing:0;appearance:none;-webkit-appearance:none;border:0}
+.sent option,.sent optgroup{font:16px system-ui,sans-serif;letter-spacing:0;color:var(--ink);background:var(--bg)}
+.box{display:flex;flex-wrap:wrap;gap:8px;max-width:640px}
+.box input{flex:1 1 100%;height:52px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 14px}
+.box input::placeholder{color:var(--soft)}
+.box button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:4px;background:none;font-weight:500;padding:0 14px;white-space:nowrap}
+.box [aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.near{border:1px solid var(--line);border-radius:4px;padding:16px;margin-top:16px;display:grid;gap:14px 32px}@media(min-width:700px){.near{grid-template-columns:1fr 1fr}}
+.near label{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:6px}.near output{font-weight:600}
+.near select{width:100%;height:48px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px;font-size:16px}
+.near input{width:100%;height:44px;margin:0;accent-color:var(--blue)}
+.near p{grid-column:1/-1;margin:0}.near .btn{justify-content:center}.off{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.map{position:relative;height:clamp(300px,45vh,500px);border-radius:4px;overflow:hidden;background:var(--sea);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;margin-top:16px;border:1px solid var(--line)}
+#lay{position:absolute;left:50%;top:50%}#lay svg{position:absolute;overflow:visible;pointer-events:none}
+.dot{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:44px;height:44px;display:grid;place-items:center}
+.dot i{display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--on);font:600 13px 'Funnel Display',sans-serif}.dot.in i{background:var(--blue)}
+.lab{position:absolute;transform:translate(-50%,13px);pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);font-weight:500;font-size:13px;white-space:nowrap;color:var(--ink)}
+.ret{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px;border:2px solid var(--blue);border-radius:50%;pointer-events:none;background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.ret b{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--blue);color:var(--on);font-size:13px;font-weight:600;line-height:26px;padding:0 10px;border-radius:13px;white-space:nowrap}
+.hint{margin:8px 0 0}
+.days{display:flex;gap:2px;overflow-x:auto;padding:22px max(16px,4vw) 6px;margin-inline:calc(-1*max(16px,4vw));scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.days button{flex:1 0 50px;border:0;background:none;padding:0 0 8px;border-radius:4px;display:grid;justify-items:center;font-size:13px;line-height:1.35;color:var(--soft)}
+.days i{display:flex;align-items:end;justify-content:center;height:52px;width:100%;margin-bottom:6px}.days u{width:3px;min-height:3px;background:var(--ink)}
+.days b{font-size:20px;font-weight:500;color:var(--ink);letter-spacing:-.02em}.days .on u{background:var(--blue)}.days .on b{color:var(--blue)}
+.days [aria-pressed=true]{background:var(--blue);color:var(--on)}.days [aria-pressed=true] b{color:inherit}.days [aria-pressed=true] u{background:currentColor}
+.me{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding:14px 0;margin-top:14px}
+.me b{display:block;font-weight:600}.me p{margin:0;max-width:62ch;color:var(--soft);font-size:15px}.me b{color:var(--ink);font-size:16px}
+.btn{min-height:46px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--on);font-weight:500;padding:0 18px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.tabs{display:flex;gap:22px;margin-top:18px;scroll-margin-top:8px}
+.tabs button{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--soft);border-bottom:2px solid transparent}
+.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 0;min-height:44px;font-size:15px}
+.meta strong{margin-right:auto;font-weight:500;color:var(--soft)}
+.x{min-height:44px;border:0;background:none;padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:34px 20px}
+.h{grid-column:1/-1;font-size:23px;margin-top:14px;scroll-margin-top:12px}.h small{display:block;font:400 15px/1.4 'Funnel Display',sans-serif;letter-spacing:0;color:var(--soft);margin-top:6px}
+.card{position:relative;display:flex;flex-direction:column}
+.card img,.pic img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--tint)}.card img{border-radius:4px}
+.fav{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111113;display:grid;place-items:center;z-index:2}
+.fav svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.7}.fav[aria-pressed=true]{color:#2b3cff}.fav[aria-pressed=true] svg{fill:currentColor}
+.when{font-weight:500;font-size:15px;margin-top:12px}.when span{color:var(--soft);font-weight:400}
+.open{border:0;background:none;padding:0;text-align:left;font-weight:600;font-size:21px;line-height:1.2;letter-spacing:-.025em;margin:3px 0 6px;overflow-wrap:break-word}
+.open::after{content:"";position:absolute;inset:0}
+.facts{margin:0;font-size:15px;color:var(--soft)}.facts b{color:var(--blue);font-weight:500}
+.why{font-size:15px;font-weight:500;margin:6px 0 0}
+.src{display:flex;flex-wrap:wrap;column-gap:18px;font-size:13px;color:var(--soft);margin-top:4px}
+.src a{position:relative;z-index:1;display:inline-block;padding:10px 0;overflow-wrap:anywhere}
+.none{grid-column:1/-1;padding:40px 0;max-width:34em}.none h2{margin:0 0 18px;font-size:24px}.none .btn{margin:0 8px 8px 0}
+.more{display:flex;justify-content:center}
+#view{position:fixed;z-index:5;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--ink);color:var(--on);font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 0 0 2px var(--bg)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-block:28px 100px;color:var(--soft)}
+footer .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px}
+footer h2{font-size:16px;margin-bottom:8px;color:var(--ink)}footer p{margin:0 0 8px;font-size:15px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(640px,100%);max-width:100%;border-radius:6px;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+@media(max-width:640px){dialog{margin:auto 0 0;width:100%;border-radius:12px 12px 0 0}}
+.sheet{padding:20px 20px 0}.sheet h2{font-size:24px;padding-right:52px}.pic+.sheet h2{padding:0;margin-top:4px}
+.close{position:sticky;float:right;top:10px;margin:10px 10px -54px 0;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111113;font-size:26px;line-height:1;box-shadow:0 0 0 1px #0002}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;min-height:44px;border:1px solid var(--line);background:none;border-radius:4px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.end{position:sticky;bottom:0;background:var(--bg);display:flex;gap:10px;padding:14px 0 18px;margin-top:18px;border-top:1px solid var(--line)}.end .btn:first-child{flex:1;justify-content:center}
+.sheet input{height:46px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 12px;width:100%;max-width:260px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:18px 0}dt{color:var(--soft)}dd{margin:0;font-weight:500}
+.cite{border-block:1px solid var(--line);padding:12px 0;font-size:15px;margin:16px 0}.cite p{margin:4px 0;overflow-wrap:anywhere}.cite a{font-weight:500}
+summary{min-height:44px;align-content:center;font-weight:500;cursor:pointer}blockquote{margin:0;color:var(--soft);font-size:15px}
+.sm{font-size:14px;color:var(--soft)}
+</style></head><body>
+<header class="w"><h1><span>Agenda</span> <span>Euskal Herria</span></h1><div class="top"><p class="beta" id="proto"></p><div class="lang" role="group" aria-label="Hizkuntza / Idioma / Langue"><button data-lang="eu" lang="eu">EU</button><button data-lang="es" lang="es">ES</button><button data-lang="fr" lang="fr">FR</button></div></div></header>
+<section class="w"><p class="cue" id="cue"></p><p class="sent" id="sent"></p><div class="box"><input id="q" type="search" enterkeyhint="search" autocomplete="off"><button id="nb"></button><button id="fb"></button></div></section>
+<main class="w"><div id="place"><div class="map" id="map" tabindex="0" hidden><div id="lay"></div><div class="ret" id="ret"><b></b></div></div><div class="near" id="near" hidden><div><label for="ctr"></label><select id="ctr"></select></div><div><label for="km"><span></span><output id="kmo"></output></label><input id="km" type="range" min="0" max="8" step="1"></div><button class="btn alt" id="loc" hidden></button><p class="sm" id="hint"></p></div></div><div class="days" id="days" role="group"></div><div class="me" id="me"></div><div class="tabs" id="tabs"></div><div class="meta" id="meta" aria-live="polite"></div><div class="grid" id="grid"></div></main>
+<footer><div class="w" id="foot"></div></footer><button id="view"></button>
+<dialog id="dlg"></dialog>
+<script>
+const EVENTS=/*DATA*/;
+const TOWNS=/*TOWNS*/;
+</script>
+<script>
+{
+/* ---------- texts ---------- */
+const T={
+es:{loc:'Usar mi ubicación',me9:'tu ubicación',locx:'No se ha podido leer tu ubicación. Elige un municipio.',cue:['Personaliza la frase','Toca lo que está en azul y cámbialo a tu gusto.'],proto:'Prototipo con datos reales',S:['Vamos ','who',' ','when',' ','ter',' y queremos ','cat','.'],
+ sw:{'':'con quien sea',fam:'en familia',duo:'sin peques'},sd:{all:'cualquier día',today:'hoy',tom:'mañana',wkend:'este finde',week:'los próximos 7 días'},sday:s=>'el '+dm(s),sfrom:s=>'desde el '+dm(s),
+ st:{near:'cerca de mí','':'por toda Euskal Herria',BI:'por Bizkaia',GI:'por Gipuzkoa',AR:'por Araba',NA:'por Navarra',IP:'por Iparralde'},sc:{'':'lo que surja',escena:'teatro o circo',cine:'cine',musica:'música',danza:'danza',expo:'una exposición',taller:'un taller',fiestas:'fiesta',cuentos:'cuentos o libros',naturaleza:'naturaleza y ciencia',bertso:'bertsos'},sm:['por varias zonas','varias cosas'],
+ sl:['Con quién','Cuándo','Dónde','Qué'],one:'De un solo día',oneD:d=>'Solo el '+d,long:'Duran varios días',longS:'Confirma en la fuente que haya sesión el día que vayas.',jump:n=>n+' de varios días ↓',map:'Mapa',lst:'Lista',
+ nb:'Cerca de mí',snear:(k,c)=>`a menos de ${k} km de ${c||'un punto del mapa'}`,ctr:'Desde dónde',rad:'Radio',pick:'Elige un municipio',pt:'Punto elegido en el mapa',ask1:'Elige tu municipio y verás qué hay alrededor.',hint:'Las distancias van en línea recta y de municipio a municipio, no hasta la sala exacta.',hmap:'Arrastra el mapa, toca un municipio o elígelo aquí. Costa simplificada.',noff:'Ver todas las zonas',nnone:(k,c)=>`Nada a menos de ${k} km${c?' de '+c:''}`,wide:k=>`Ampliar a ${k} km`,away:k=>`a ${k} km`,
+ ph:'Foto orientativa',phn:'Foto orientativa del tipo de actividad o de la zona, no del evento.',phc:'recortada',pha:'Las fotos son orientativas: muestran el tipo de actividad o la zona, no el evento. Proceden de Flickr, a través de Open Images, con licencia CC BY 2.0. Están recortadas y cada una cita a su autoría.',phs:'Foto',mapl:'Mapa de actividades. Muévelo con las flechas.',dl:'Actividades por día',dayn:(d,n)=>`${d}: ${n} de un solo día`,duoF:'Sin peques',q:'Busca actividad, pueblo o sala',fil:'Filtros',
+ all:'Cualquier fecha',today:'Hoy',wkend:'Este fin de semana',week:'Próximos 7 días',
+ cat:{musica:'Música',escena:'Teatro y circo',danza:'Danza',cine:'Cine',expo:'Exposiciones',taller:'Talleres',cuentos:'Cuentos y libros',bertso:'Bertsos',fiestas:'Fiestas y ferias',naturaleza:'Naturaleza y ciencia'},
+ ter:{BI:'Bizkaia',GI:'Gipuzkoa',AR:'Araba / Álava',NA:'Navarra',IP:'Iparralde'},lng:{EU:'Euskera',ES:'Castellano',EN:'Inglés'},
+ t:['Todas','Para ti','Guardadas'],n:n=>n==1?'1 actividad':n+' actividades',clear:'Quitar filtros',
+ me0:'¿Vas con hijas o hijos?',me1:'Indica sus edades, tu zona y lo que os gusta, y verás primero lo que encaja.',mk:'Crear mi perfil',me2:'Tu perfil',ed:'Editar perfil',
+ who:'¿Con quién vas?',w:{fam:'Con hijas o hijos',duo:'Personas adultas'},ages:'¿Qué edades tienen?',yr:'años',where:'¿Dónde?',like:'¿Qué os gusta?',inl:'Idioma de la actividad',bud:'Presupuesto por persona',b:{x:'Sin límite',0:'Gratis',10:'Hasta 10 €'},
+ save:'Ver lo que encaja',del:'Borrar perfil',priv:'Tu perfil se guarda solo en este dispositivo.',emptyAll:'Sin marcar nada, se incluye todo.',
+ from:'Desde el día',famf:'Público',famo:'Para ir en familia',freeo:'Solo gratis',price:'Precio',show:n=>'Ver '+n,
+ free:'Gratis',ask:'Precio en la fuente',ins:'con inscripción',fro:'Desde ',fam:'En familia',to:'Hasta ',more:'Ver más actividades',src:'Fuente',
+ none:'Nada con estos filtros',none2:'Todavía no has guardado nada',none3:'Nada encaja con tu perfil en esta muestra',
+ fit:'Encaja:',ageq:'edad sin indicar en la fuente',
+ dt:{when:'Cuándo',where:'Dónde',price:'Precio',age:'Edad',lang:'Idioma'},nolang:'Sin indicar',noage:'Sin indicar en la fuente',multi:'Actividad de varios días: confirma los días y horas en la fuente.',
+ go:'Ver en la fuente original',tk:'Entradas',sum:'Resumen redactado para este prototipo a partir del texto original.',orig:'Texto original',via:'Datos: Kulturklik, Gobierno Vasco, vía',upd:'Ficha publicada el',
+ fh:'De dónde salen los datos',f1:'Actividades de Kulturklik, la agenda cultural del Gobierno Vasco, publicadas en Open Data Euskadi con licencia CC BY 4.0. Consulta del 27 de diciembre de 2026.',
+ f2:'Cada actividad cita y enlaza su fuente original. Confirma allí horarios y entradas antes de ir.',fh2:'Sobre este prototipo',f3:n=>`Muestra de ${n} actividades, no la agenda completa. De Navarra e Iparralde solo aparece lo que ya recoge Kulturklik.`,f4:'Los resúmenes y las traducciones se han redactado con IA y están sin revisar. La fuente apenas indica qué actividades son para familias: esa clasificación es nuestra, a partir del texto de cada ficha.',
+ close:'Cerrar',fav:'Guardar',unfav:'Quitar de guardadas'},
+eu:{loc:'Erabili nire kokapena',me9:'zure kokapena',locx:'Ezin izan da zure kokapena irakurri. Aukeratu udalerri bat.',cue:['Pertsonalizatu esaldia','Ukitu urdinez dagoena eta aldatu zure gustura.'],proto:'Benetako datuekin egindako prototipoa',S:['','who',' goaz, ','when',', ','ter',', eta ','cat',' nahi dugu.'],
+ sw:{'':'Edonorekin',fam:'Familian',duo:'Haurrik gabe'},sd:{all:'edozein egunetan',today:'gaur',tom:'bihar',wkend:'asteburu honetan',week:'hurrengo 7 egunetan'},sday:s=>euDay(s,['ean','n','an']),sfrom:s=>euDay(s,['etik','tik','tik'])+' aurrera',
+ st:{near:'nigandik gertu','':'Euskal Herri osoan',BI:'Bizkaian',GI:'Gipuzkoan',AR:'Araban',NA:'Nafarroan',IP:'Iparraldean'},sc:{'':'edozer',escena:'antzerkia edo zirkua',cine:'zinema',musica:'musika',danza:'dantza',expo:'erakusketa bat',taller:'tailer bat',fiestas:'jaia',cuentos:'ipuinak edo liburuak',naturaleza:'natura eta zientzia',bertso:'bertsoak'},sm:['hainbat eremutan','hainbat gauza'],
+ sl:['Norekin','Noiz','Non','Zer'],one:'Egun bakarrekoak',oneD:d=>'Egun honetan bakarrik: '+d,long:'Hainbat egunetakoak',longS:'Egiaztatu iturrian joango zaren egunean saiorik dagoen.',jump:n=>'Hainbat egunetakoak: '+n+' ↓',map:'Mapa',lst:'Zerrenda',
+ nb:'Nigandik gertu',snear:(k,c)=>`${k} km-ko eremuan (${c||'mapako puntua'})`,ctr:'Nondik',rad:'Erradioa',pick:'Aukeratu udalerria',pt:'Mapan aukeratutako puntua',ask1:'Aukeratu zure udalerria eta inguruan zer dagoen ikusiko duzu.',hint:'Distantziak lerro zuzenean neurtuta daude, udalerritik udalerrira, ez areto zehatzeraino.',hmap:'Arrastatu mapa, ukitu udalerri bat edo aukeratu hemen. Kostaldea sinplifikatuta dago.',noff:'Ikusi eremu guztiak',nnone:(k,c)=>`Ez dago ezer ${k} km-ko eremuan${c?' ('+c+')':''}`,wide:k=>`Zabaldu ${k} km-ra`,away:k=>`${k} km-ra`,
+ ph:'Argazki orientagarria',phn:'Argazki orientagarria da: jarduera mota edo eremua erakusten du, ez ekitaldia.',phc:'moztuta',pha:'Argazkiak orientagarriak dira: jarduera mota edo eremua erakusten dute, ez ekitaldia. Flickr-ekoak dira, Open Images bidez, CC BY 2.0 lizentziarekin. Moztuta daude, eta bakoitzak bere egilea aipatzen du.',phs:'Argazkia',mapl:'Jardueren mapa. Mugitu geziekin.',dl:'Jarduerak egunez egun',dayn:(d,n)=>`${d}: egun bakarreko ${n}`,duoF:'Haurrik gabe',q:'Bilatu jarduera, herria edo aretoa',fil:'Iragazkiak',
+ all:'Edozein egun',today:'Gaur',wkend:'Asteburu honetan',week:'Hurrengo 7 egunak',
+ cat:{musica:'Musika',escena:'Antzerkia eta zirkua',danza:'Dantza',cine:'Zinema',expo:'Erakusketak',taller:'Tailerrak',cuentos:'Ipuinak eta liburuak',bertso:'Bertsoak',fiestas:'Jaiak eta azokak',naturaleza:'Natura eta zientzia'},
+ ter:{BI:'Bizkaia',GI:'Gipuzkoa',AR:'Araba',NA:'Nafarroa',IP:'Iparraldea'},lng:{EU:'Euskara',ES:'Gaztelania',EN:'Ingelesa'},
+ t:['Guztiak','Zuretzat','Gordeak'],n:n=>n==1?'Jarduera 1':n+' jarduera',clear:'Kendu iragazkiak',
+ me0:'Seme-alabekin zoaz?',me1:'Adierazi haien adina, zure eremua eta gustuko duzuena, eta egokiena ikusiko duzu lehenik.',mk:'Sortu nire profila',me2:'Zure profila',ed:'Aldatu profila',
+ who:'Norekin zoaz?',w:{fam:'Seme-alabekin',duo:'Helduak'},ages:'Zein adin dute?',yr:'urte',where:'Non?',like:'Zer duzue gustuko?',inl:'Jardueraren hizkuntza',bud:'Aurrekontua pertsonako',b:{x:'Mugarik gabe',0:'Doan',10:'10 € arte'},
+ save:'Ikusi egokiak',del:'Ezabatu profila',priv:'Zure profila gailu honetan bakarrik gordetzen da.',emptyAll:'Ezer markatu gabe, dena sartzen da.',
+ from:'Egun honetatik aurrera',famf:'Publikoa',famo:'Familian joateko',freeo:'Doakoak bakarrik',price:'Prezioa',show:n=>'Ikusi '+n,
+ free:'Doan',ask:'Prezioa iturrian',ins:'izena emanda',fro:'Gutxienez ',fam:'Familian',to:'Noiz arte: ',more:'Ikusi jarduera gehiago',src:'Iturria',
+ none:'Ez dago ezer iragazki hauekin',none2:'Oraindik ez duzu ezer gorde',none3:'Lagin honetan ez dago zure profilarekin bat datorrenik',
+ fit:'Bat dator:',ageq:'iturriak ez du adina zehazten',
+ dt:{when:'Noiz',where:'Non',price:'Prezioa',age:'Adina',lang:'Hizkuntza'},nolang:'Zehaztu gabe',noage:'Iturrian zehaztu gabe',multi:'Egun bat baino gehiagoko jarduera: egiaztatu egunak eta orduak iturrian.',
+ go:'Ikusi jatorrizko iturrian',tk:'Sarrerak',sum:'Laburpena prototipo honetarako idatzi da, jatorrizko testutik abiatuta.',orig:'Jatorrizko testua',via:'Datuak: Kulturklik, Eusko Jaurlaritza, hemendik:',upd:'Fitxaren argitalpen-data:',
+ fh:'Nondik datoz datuak',f1:'Kulturklik-en jarduerak, Eusko Jaurlaritzaren kultura-agendakoak, Open Data Euskadin CC BY 4.0 lizentziarekin argitaratuak. Kontsulta: 2026ko abenduaren 27a.',
+ f2:'Jarduera bakoitzak jatorrizko iturria aipatzen eta estekatzen du. Joan aurretik, egiaztatu han ordutegia eta sarrerak.',fh2:'Prototipo honi buruz',f3:n=>`${n} jardueraren lagina da, ez agenda osoa. Nafarroatik eta Iparraldetik, Kulturklik-ek jasotakoa baino ez da ageri.`,f4:'Laburpenak eta itzulpenak AArekin idatzi dira, eta berrikusi gabe daude. Iturriak ia ez du adierazten zein jarduera diren familientzat: sailkapen hori geurea da, fitxa bakoitzaren testutik abiatuta.',
+ close:'Itxi',fav:'Gorde',unfav:'Kendu gordeetatik'},
+fr:{loc:'Utiliser ma position',me9:'votre position',locx:'Votre position n’a pas pu être lue. Choisissez une commune.',cue:['Personnalisez la phrase','Touchez ce qui est en bleu et changez-le à votre goût.'],proto:'Prototype avec des données réelles',S:['Nous sortons ','who',' ','when',', ','ter',', et nous voulons ','cat','.'],
+ sw:{'':'avec qui on veut',fam:'en famille',duo:'sans enfants'},sd:{all:'n’importe quel jour',today:'aujourd’hui',tom:'demain',wkend:'ce week-end',week:'ces 7 prochains jours'},sday:s=>'le '+dm(s),sfrom:s=>'à partir du '+dm(s),
+ st:{near:'près de moi','':'partout en Euskal Herria',BI:'en Biscaye',GI:'au Guipuscoa',AR:'en Alava',NA:'en Navarre',IP:'au Pays basque nord'},sc:{'':'un peu de tout',escena:'du théâtre ou du cirque',cine:'du cinéma',musica:'de la musique',danza:'de la danse',expo:'une exposition',taller:'un atelier',fiestas:'faire la fête',cuentos:'des contes ou des livres',naturaleza:'de la nature et des sciences',bertso:'des bertsos'},sm:['dans plusieurs secteurs','plusieurs choses'],
+ sl:['Avec qui','Quand','Où','Quoi'],one:'Un seul jour',oneD:d=>'Uniquement le '+d,long:'Sur plusieurs jours',longS:'Vérifiez à la source qu’il y a une séance le jour de votre visite.',jump:n=>n+' sur plusieurs jours ↓',map:'Carte',lst:'Liste',
+ nb:'Près de moi',snear:(k,c)=>`à moins de ${k} km ${!c?'d’un point de la carte':/^[AEIOUÉ]/.test(c)?'d’'+c:'de '+c}`,ctr:'Depuis où',rad:'Rayon',pick:'Choisissez une commune',pt:'Point choisi sur la carte',ask1:'Choisissez votre commune pour voir ce qu’il y a autour.',hint:'Les distances sont à vol d’oiseau, de commune à commune, et non jusqu’à la salle exacte.',hmap:'Faites glisser la carte, touchez une commune ou choisissez-la ici. Côte simplifiée.',noff:'Voir toutes les zones',nnone:(k,c)=>`Rien à moins de ${k} km${!c?'':/^[AEIOUÉ]/.test(c)?' d’'+c:' de '+c}`,wide:k=>`Élargir à ${k} km`,away:k=>`à ${k} km`,
+ ph:'Photo d’illustration',phn:'Photo d’illustration : elle montre le type d’activité ou le secteur, pas l’événement.',phc:'recadrée',pha:'Les photos sont des illustrations : elles montrent le type d’activité ou le secteur, pas l’événement. Elles viennent de Flickr, via Open Images, sous licence CC BY 2.0. Elles sont recadrées et chacune cite son auteur.',phs:'Photo',mapl:'Carte des activités. Déplacez-la avec les flèches.',dl:'Activités par jour',dayn:(d,n)=>`${d} : ${n} sur un seul jour`,duoF:'Sans enfants',q:'Activité, commune ou salle',fil:'Filtres',
+ all:'Toutes les dates',today:'Aujourd’hui',wkend:'Ce week-end',week:'7 prochains jours',
+ cat:{musica:'Musique',escena:'Théâtre et cirque',danza:'Danse',cine:'Cinéma',expo:'Expositions',taller:'Ateliers',cuentos:'Contes et livres',bertso:'Bertsos',fiestas:'Fêtes et foires',naturaleza:'Nature et sciences'},
+ ter:{BI:'Biscaye',GI:'Guipuscoa',AR:'Alava',NA:'Navarre',IP:'Pays basque nord'},lng:{EU:'Basque',ES:'Espagnol',EN:'Anglais'},
+ t:['Toutes','Pour vous','Favoris'],n:n=>n<2?n+' activité':n+' activités',clear:'Effacer les filtres',
+ me0:'Vous sortez avec vos enfants ?',me1:'Indiquez leur âge, votre secteur et vos goûts : ce qui vous convient s’affichera en premier.',mk:'Créer mon profil',me2:'Votre profil',ed:'Modifier le profil',
+ who:'Avec qui sortez-vous ?',w:{fam:'Avec mes enfants',duo:'Entre adultes'},ages:'Quel âge ont-ils ?',yr:'ans',where:'Où ?',like:'Qu’aimez-vous ?',inl:'Langue de l’activité',bud:'Budget par personne',b:{x:'Sans limite',0:'Gratuit',10:'Jusqu’à 10 €'},
+ save:'Voir ce qui convient',del:'Supprimer le profil',priv:'Votre profil est enregistré uniquement sur cet appareil.',emptyAll:'Si rien n’est coché, tout est inclus.',
+ from:'À partir du',famf:'Public',famo:'À faire en famille',freeo:'Gratuit uniquement',price:'Prix',show:n=>'Voir '+n,
+ free:'Gratuit',ask:'Prix : voir la source',ins:'sur inscription',fro:'Dès ',fam:'En famille',to:'Jusqu’au ',more:'Voir plus d’activités',src:'Source',
+ none:'Rien avec ces filtres',none2:'Vous n’avez encore rien enregistré',none3:'Rien ne correspond à votre profil dans cet échantillon',
+ fit:'Convient :',ageq:'âge non précisé par la source',
+ dt:{when:'Quand',where:'Où',price:'Prix',age:'Âge',lang:'Langue'},nolang:'Non précisée',noage:'Non précisé par la source',multi:'Activité sur plusieurs jours : vérifiez les jours et horaires à la source.',
+ go:'Voir la source d’origine',tk:'Billets',sum:'Résumé traduit automatiquement. La source ne propose pas de version française.',orig:'Texte original (en espagnol)',via:'Données : Kulturklik, Gouvernement basque, via',upd:'Fiche publiée le',
+ fh:'D’où viennent les données',f1:'Activités de Kulturklik, l’agenda culturel du Gouvernement basque, publiées sur Open Data Euskadi sous licence CC BY 4.0. Consultation du 27 décembre 2026.',
+ f2:'Chaque activité cite sa source d’origine avec un lien. Vérifiez-y les horaires et les billets avant de vous déplacer.',fh2:'À propos de ce prototype',f3:n=>`Échantillon de ${n} activités, pas l’agenda complet. Pour la Navarre et le Pays basque nord, seules figurent celles que recense Kulturklik.`,f4:'Les résumés et les traductions ont été rédigés par IA et n’ont pas été relus. La source précise rarement quelles activités conviennent aux familles : ce classement est le nôtre, d’après le texte de chaque fiche.',
+ close:'Fermer',fav:'Enregistrer',unfav:'Retirer des favoris'}};
+const M={es:'ene feb mar abr may jun jul ago sep oct nov dic',eu:'urt ots mar api mai eka uzt abu ira urr aza abe',fr:'janv. févr. mars avril mai juin juil. août sept. oct. nov. déc.'};
+const D={es:'dom lun mar mié jue vie sáb',eu:'ig. al. ar. az. og. or. lr.',fr:'dim. lun. mar. mer. jeu. ven. sam.'};
+const EUM='urtarrilaren otsailaren martxoaren apirilaren maiatzaren ekainaren uztailaren abuztuaren irailaren urriaren azaroaren abenduaren'.split(' ');
+const euDay=(s,[a,b,c])=>{const[,m,d]=s.split('-').map(Number);return`${EUM[m-1]} ${d}${[1,5,10,15,21,25,30].includes(d)?a:d==11||d==31?b:c}`};
+/* ---------- state ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='agenda-eh',BANDS=[[0,3],[4,6],[7,9],[10,12],[13,17]];
+const F0=()=>({q:'',date:'all',from:'',cats:[],ter:[],lng:[],who:'',free:false});
+let st={lang:'es',tab:0,f:F0(),prof:null,favs:[],n:12,n2:6,view:'list',near:false,eye:null,km:20},draft=null,openId=null;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of['lang','prof','favs','near','eye','km'])if(o[k])st[k]=o[k]}catch{}
+if(!T[st.lang])st.lang='es';
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,prof:st.prof,favs:st.favs,near:st.near,eye:st.eye,km:st.km}))}catch{}};
+const t=()=>T[st.lang],iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>day(0);
+const range=f=>{const w=new Date().getDay();if(f.date=='today')return[day(0),day(0)];if(f.date=='week')return[day(0),day(6)];if(f.date=='wkend')return w==0?[day(0),day(0)]:[day(w==6?0:6-w),day(7-w)];if(f.date=='tom')return[day(1),day(1)];if(f.date=='day'&&f.from)return[f.from,f.from];if(f.date=='from'&&f.from)return[f.from,'9999'];return[today(),'9999']};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+EVENTS.forEach(e=>e.x=norm([...Object.values(e.t),...Object.values(e.d),e.m,e.me,e.v,e.ve,e.sn,...['es','eu','fr'].flatMap(l=>[T[l].cat[e.c],T[l].ter[e.p]]),e.m.includes('Pamplona')?'Iruñea Pampelune':''].join(' ')));
+const live=()=>EVENTS.filter(e=>e.e>=today());
+const hit=(e,f)=>{const[a,b]=range(f);return e.s<=b&&e.e>=a&&(!f.cats.length||f.cats.includes(e.c))&&(!f.ter.length||f.ter.includes(e.p))&&(!f.lng.length||e.L.some(l=>f.lng.includes(l)))&&(!f.who||(f.who=='fam')==!!e.fam)&&(!f.free||e.free)&&norm(f.q).split(/\s+/).every(w=>e.x.includes(w))};
+/* A profile rules out what cannot fit; interests decide the order. */
+const ageHit=(e,p)=>e.a?p.ages.filter(i=>BANDS[i][0]<=e.a[1]&&BANDS[i][1]>=e.a[0]):[];
+const fits=(e,p)=>(p.who!='fam'||(e.fam&&(!p.ages.length||!e.a||ageHit(e,p).length>0)))&&(p.who!='duo'||!e.fam)&&(!p.ter.length||p.ter.includes(e.p))&&(!p.lng.length||!e.L.length||e.L.some(l=>p.lng.includes(l)))&&(p.bud=='x'||e.min!=null&&e.min<=+p.bud);
+const score=(e,p)=>(p.cats.includes(e.c)?4:0)+(p.who=='fam'&&ageHit(e,p).length?2:0);
+const ageTxt=e=>!e.a?'':e.a[1]>90?`${e.a[0]}+ ${t().yr}`:`${e.a[0]}-${e.a[1]} ${t().yr}`;
+const why=(e,p)=>{const r=[];if(p.cats.includes(e.c))r.push(t().cat[e.c].toLowerCase());if(p.who=='fam'&&p.ages.length)r.push(e.a?ageTxt(e):t().ageq);if(p.ter.length)r.push(t().ter[e.p]);if(p.lng.length&&e.L.length)r.push(e.L.filter(l=>p.lng.includes(l)).map(l=>t().lng[l].toLowerCase()).join(', '));return r.length?`${t().fit} ${r.join(' · ')}`:''};
+/* Near me: a centre (a town, or a point left by dragging the map) and a radius. */
+const KMS=[2,5,10,15,20,30,50,75,100],uv=(la,lo)=>[(lo+2)*.73,43.2-la];
+const nearOn=()=>st.near&&!!st.eye;
+const eye=()=>nearOn()?{...st.eye,km:st.km}:{la:43.08,lo:-2.02,km:75};
+const dist=e=>{const c=uv(st.eye.la,st.eye.lo),p=uv(e.la,e.lo);return Math.hypot(p[0]-c[0],p[1]-c[1])*111.2};
+const inCircle=e=>nearOn()&&dist(e)<=st.km;
+const eyeName=()=>{if(st.eye?.m=='@')return t().me9;const v=st.eye&&TOWNS.find(t=>t[1]==st.eye.m);return v?town1({m:v[1],me:v[2]}):''};
+const list=(f=st.f,all)=>{let r=live().filter(e=>hit(e,f)&&(all||!nearOn()||inCircle(e)));if(st.tab==2)r=r.filter(e=>st.favs.includes(e.id));if(st.tab==1&&st.prof)r=r.filter(e=>fits(e,st.prof));
+ const one=e=>e.s==e.e?0:1,at=e=>e.s<today()?today():e.s;
+ return r.sort((a,b)=>(st.tab==1&&st.prof?score(b,st.prof)-score(a,st.prof):0)||at(a).localeCompare(at(b))||one(a)-one(b)||a.h.localeCompare(b.h))};
+const dm=s=>{const[y,m,d]=s.split('-').map(Number),mo=M[st.lang].split(' ')[m-1];return st.lang=='eu'?`${mo}. ${d}`:`${d} ${mo}`};
+const dmy=s=>{const y=s.slice(0,4);return st.lang=='eu'?`${y}, ${dm(s)}`:`${dm(s)} ${y}`};
+const wd=s=>{const[y,m,d]=s.split('-').map(Number),w=D[st.lang].split(' ')[new Date(y,m-1,d).getDay()];return w[0].toUpperCase()+w.slice(1)};
+const when=e=>e.s==e.e?`${wd(e.s)} ${dm(e.s)}${e.h?' · '+e.h:''}`:e.s<=today()?t().to+dm(e.e):`${dm(e.s)} – ${dm(e.e)}`;
+const eur=n=>n.toLocaleString(st.lang=='fr'?'fr-FR':'es-ES',{minimumFractionDigits:n%1?2:0})+' €';
+const price=e=>e.free?t().free+(e.ins?` (${t().ins})`:''):e.min==null?t().ask:(/\/|-/.test(e.pr)?t().fro:'')+eur(e.min);
+const town=e=>st.lang=='eu'?e.me:e.m;
+const ents=o=>Object.entries(o);
+const chip=(a,v,l,on)=>`<button class="chip" data-${a}="${v}" aria-pressed="${!!on}">${esc(l)}</button>`;
+const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.400a5 5 0 0 1 9.500-2.200 5 5 0 0 1 9.500 2.200c0 3.600-2.500 7.100-9.500 12.100z"/></svg>';
+const favBtn=e=>{const on=st.favs.includes(e.id);return`<button class="fav" data-fav="${e.id}" aria-pressed="${on}" aria-label="${on?t().unfav:t().fav}: ${esc(e.t[st.lang])}">${heart}</button>`};
+const srcUrl=e=>(st.lang=='eu'&&e.sue)||e.su;
+const host=e=>esc(e.sn.replace(/^www\.|\/$/g,'')),pic=(e,lazy)=>`<img src="img/${e.id}.webp" alt="" width="800" height="600"${lazy?' loading="lazy"':''}>`;
+const credit=(c,l)=>`${l}: <a href="${esc(c.pu)}" target="_blank" rel="noopener">${esc(c.pa)}</a>`;
+const card=e=>{const x=t(),k=nearOn()?Math.round(dist(e)):0,f=[esc(town1(e))+(k?` <b>${x.away(k)}</b>`:''),esc(price(e)),e.a?ageTxt(e):e.fam?x.fam:'',e.L.map(l=>x.lng[l]).join(' / ')].filter(Boolean).join(' · ');
+ return`<article class="card">${pic(e,1)}${favBtn(e)}<div class="when">${when(e)} <span>· ${x.cat[e.c]}</span></div><button class="open" data-open="${e.id}">${esc(e.t[st.lang])}</button><p class="facts">${f}</p>${st.tab==1&&st.prof&&why(e,st.prof)?`<p class="why">${esc(why(e,st.prof))}</p>`:''}<div class="src"><span>${x.src}: <a href="${esc(srcUrl(e))}" target="_blank" rel="noopener">${host(e)}</a></span><span>${credit(e,x.ph)}</span></div></article>`};
+/* ---------- drawing ---------- */
+const single=e=>e.s==e.e,grid=(r,n,more)=>r.slice(0,n).map(card).join('')+(r.length>n?`<div class="more h"><button class="btn alt" data-${more}>${t().more} (${r.length-n})</button></div>`:'');
+function cards(){const x=t(),f=st.f,r=list(),mapOn=st.view=='map',nr=nearOn();
+ const on=[...f.lng.map(c=>['lng',c,x.lng[c]]),...(f.free?[['free','',x.freeo]]:[]),...(f.ter.length>1?f.ter.map(c=>['ter',c,x.ter[c]]):[]),...(f.cats.length>1?f.cats.map(c=>['cats',c,x.cat[c]]):[])];
+ const A=r.filter(single),B=r.filter(e=>!single(e)),dirty=on.length||nr||f.q||f.who||f.date!='all'||f.ter.length||f.cats.length;
+ $('meta').innerHTML=`<strong>${x.n(r.length)}</strong>${A.length&&B.length?`<button class="x" data-jump>${x.jump(B.length)}</button>`:''}${on.map(([k,v,l])=>`<button class="x" data-rm="${k}" data-v="${v}">${esc(l)} ×</button>`).join('')}${nr?`<button class="x" data-noff>${st.km} km${eyeName()?' · '+esc(eyeName()):''} ×</button>`:''}${dirty?`<button class="x" data-clear>${x.clear}</button>`:''}`;
+ const d=range(f),dayT=d[0]==d[1]?x.oneD(dm(d[0])):x.one;
+ const wide=nr&&KMS.find(k=>k>st.km&&list(f,1).some(e=>dist(e)<=k)),empty=`<div class="none"><h2>${esc(st.tab==2&&!st.favs.length?x.none2:wide?x.nnone(st.km,eyeName()):st.tab==1?x.none3:x.none)}</h2>${wide?`<button class="btn" data-wide="${wide}">${x.wide(wide)}</button>`:''}${st.tab==2&&!st.favs.length?`<button class="btn" data-tab="0">${x.t[0]}</button>`:`${st.tab==1?`<button class="btn" data-prof>${x.ed}</button> `:''}<button class="btn${st.tab==1||wide?' alt':''}" data-clear>${x.clear}</button>`}</div>`;
+ $('grid').innerHTML=r.length?(A.length?`<h2 class="h">${esc(dayT)}</h2>`+grid(A,st.n,'more'):'')+(B.length?`<h2 class="h" id="long">${x.long}<small>${x.longS}</small></h2>`+grid(B,st.n2,'more2'):''):empty;
+ drawDays();if(mapOn)drawMap(list(f,1))}
+/* The ruler counts one-day activities under every filter except the date. */
+function drawDays(){const x=t(),f=st.f,r=list({...f,date:'all',from:''}).filter(single),ds=Array.from({length:28},(_,i)=>day(i)),n=ds.map(d=>r.filter(e=>e.s==d).length),m=Math.max(1,...n),[a,b]=range(f),el=$('days'),sl=el.scrollLeft;
+ el.setAttribute('aria-label',x.dl);el.innerHTML=ds.map((d,i)=>`<button data-day="${d}" class="${f.date!='all'&&d>=a&&d<=b?'on':''}" aria-pressed="${a==b&&a==d}" aria-label="${x.dayn(wd(d)+' '+dm(d),n[i])}"><i><u style="height:${n[i]/m*100}%"></u></i>${wd(d)}<b>${+d.slice(8)}</b>${M[st.lang].split(' ')[+d.slice(5,7)-1]}</button>`).join('');el.scrollLeft=sl}
+/* ---------- sentence ---------- */
+function drawSent(){const x=t(),f=st.f,extra=(n,v)=>n>1?[['multi',v]]:[];
+ const pend=st.near&&!st.eye,ters=[...(nearOn()?[['on',x.snear(st.km,eyeName())]]:[]),...ents(x.st).sort((a,b)=>(b[0]=='near')-(a[0]=='near')).filter(([k])=>k!='near'||!nearOn())];const o={who:[Object.entries(x.sw),f.who],when:[[...Object.entries(x.sd),...(f.date=='day'?[['day',x.sday(f.from)]]:f.date=='from'?[['from',x.sfrom(f.from)]]:[])],f.date],ter:[[...ters,...extra(f.ter.length,x.sm[0])],nearOn()?'on':pend?'near':f.ter.length>1?'multi':f.ter[0]||''],cat:[[...Object.entries(x.sc),...extra(f.cats.length,x.sm[1])],f.cats.length>1?'multi':f.cats[0]||'']};
+ $('sent').innerHTML=x.S.map((p,i)=>i%2?`<span class="glue"><span class="slot"><span aria-hidden="true">${esc((o[p][0].find(([v])=>v==o[p][1])||['',''])[1])}</span><select id="s-${p}" aria-label="${x.sl[['who','when','ter','cat'].indexOf(p)]}">${o[p][0].map(([v,l])=>`<option value="${v}"${v==o[p][1]?' selected':''}>${esc(l)}</option>`).join('')}</select></span>${/^[,.]/.test(x.S[i+1])?x.S[i+1][0]:''}</span>`:i?p.replace(/^[,.]/,''):p).join('')}
+$('sent').addEventListener('change',ev=>{const v=ev.target.value,f=st.f,id=ev.target.id;if(v=='multi')return;if(id=='s-who')f.who=v;if(id=='s-when'){f.date=v;if(v!='day'&&v!='from')f.from=''}if(id=='s-ter'){if(v=='on')return;if(v=='near'){goNear();return}st.near=false;f.ter=v?[v]:[]}if(id=='s-cat')f.cats=v?[v]:[];st.n=12;st.n2=6;keep();draw();$(id).focus({preventScroll:true})});
+/* ---------- map: the circle stays, the map moves ---------- */
+const R=120,scale=()=>R*111.2/eye().km,xy=(e,K)=>uv(e.la,e.lo).map(n=>n*K);
+const COAST=[[43.6,-9],[43.45,-4.6],[43.38,-3.9],[43.36,-3.15],[43.33,-3.04],[43.41,-2.95],[43.454,-2.752],[43.363,-2.5],[43.31,-2.25],[43.287,-2.17],[43.325,-1.985],[43.39,-1.79],[43.483,-1.565],[43.64,-1.45],[44.4,-1.27],[45.6,-1.1],[52,-1]];
+const town1=e=>{const a=e.m.split(/\s*\/\s*/);return e.m.startsWith('Pamplona')?(st.lang=='es'?'Pamplona':st.lang=='eu'?'Iruña':'Pampelune'):a.length>1?a[0]:town(e)};
+const group=r=>{const g={};r.forEach(e=>(g[e.m]??=[]).push(e));return Object.values(g)};
+function drawMap(all){const x=t(),K=scale(),E=eye();$('map').setAttribute('aria-label',x.mapl);$('ret').hidden=!nearOn();$('ret').firstChild.textContent=st.km+' km';
+ const put=[],labs=[];$('lay').innerHTML=`<svg width="1" height="1"><path d="M${COAST.map(([a,o])=>uv(a,o).map(n=>(n*K).toFixed(1)).join(' ')).join('L')}H${12*K}V${12*K}H${-12*K}z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/></svg>`+group(all).sort((a,b)=>b.length-a.length).map(g=>{const[X,Y]=xy(g[0],K),s=22+Math.sqrt(g.length)*5,l=town1(g[0]),w=l.length*4,ok=!put.some(([a,b,c])=>Math.abs(a-X)<w+c+6&&Math.abs(b-Y)<36);if(ok){put.push([X,Y,w]);labs.push(`<span class="lab" aria-hidden="true" style="left:${X}px;top:${Y}px">${esc(l)}</span>`)}return`<button class="dot${inCircle(g[0])?' in':''}" data-town="${esc(g[0].m)}" aria-label="${esc(l)}: ${x.n(g.length)}" style="left:${X}px;top:${Y}px"><i style="width:${s}px;height:${s}px">${g.length}</i></button>`}).join('')+labs.join('');place()}
+const place=()=>{const E=eye(),K=scale(),[u,v]=uv(E.la,E.lo);$('lay').style.transform=`translate(${-u*K}px,${-v*K}px)`};
+const lim=(n,a,b)=>Math.max(a,Math.min(b,n));
+/* Moving the map leaves the town behind and measures from the new centre. */
+const slide=(u,v)=>{if(!nearOn()){st.km=eye().km}st.near=true;st.f.ter=[];st.eye={la:lim(43.2-v,42.2,43.8),lo:lim(u/.73-2,-3.4,-.7),m:''}};
+const settle=m=>{const v=TOWNS.find(t=>t[1]==m);if(!v)return;st.eye={la:v[3],lo:v[4],m};st.near=true;st.f.ter=[];st.n=12;st.n2=6;keep();draw()};
+const goNear=()=>{st.near=true;st.f.ter=[];st.n=12;st.n2=6;keep();draw();$('near').scrollIntoView({block:'center'});if(!st.eye)$('ctr').focus({preventScroll:true})};
+function drawNear(){const x=t(),on=nearOn(),mapOn=st.view=='map',i=KMS.indexOf(eye().km);$('near').hidden=!st.near&&!mapOn;$('map').hidden=!mapOn;
+ $('nb').innerHTML=ICON.pin+x.nb;$('nb').setAttribute('aria-pressed',st.near);
+ document.querySelector('[for=ctr]').textContent=x.ctr;document.querySelector('[for=km] span').textContent=x.rad;$('kmo').textContent=on?st.km+' km':'';$('km').value=on?i:KMS.indexOf(st.km);$('km').disabled=!on;$('km').setAttribute('aria-valuetext',st.km+' km');
+ const nm=v=>town1({m:v[1],me:v[2]});$('ctr').innerHTML=`<option value="">${on&&!st.eye.m?x.pt:on&&st.eye.m=='@'?x.me9:x.pick}</option>`+ents(x.ter).map(([p,l])=>`<optgroup label="${esc(l)}">${TOWNS.filter(v=>v[0]==p).map(v=>[v[1],nm(v)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([v,n])=>`<option value="${esc(v)}"${on&&v==st.eye.m?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+ $('loc').hidden=!canLoc;$('loc').textContent=x.loc;
+ $('hint').textContent=(mapOn?x.hmap+' ':on?'':x.ask1+' ')+x.hint}
+/* Only on a site of its own: inside another page's frame the browser refuses the location. */
+const canLoc=self===top&&'geolocation'in navigator&&isSecureContext;
+$('loc').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p=>{st.eye={la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2),m:'@'};st.near=true;st.f.ter=[];keep();draw()},()=>{$('hint').textContent=t().locx},{timeout:12000,maximumAge:600000}));
+$('ctr').addEventListener('change',e=>{settle(e.target.value);$('ctr').focus({preventScroll:true})});
+$('km').addEventListener('input',e=>{st.km=KMS[+e.target.value];$('kmo').textContent=st.km+' km';e.target.setAttribute('aria-valuetext',st.km+' km');st.n=12;st.n2=6;drawSent();cards()});
+$('km').addEventListener('change',keep);
+{const mp=$('map');let d=null,moved=false;
+ mp.onpointerdown=e=>{const E=eye();d=[e.clientX,e.clientY,...uv(E.la,E.lo)];moved=false};
+ mp.onpointermove=e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];if(!moved&&Math.hypot(dx,dy)<6)return;if(!moved)mp.setPointerCapture(e.pointerId);moved=true;const K=scale();slide(d[2]-dx/K,d[3]-dy/K);$('ret').hidden=false;$('ret').firstChild.textContent=st.km+' km';place();document.querySelectorAll('.dot').forEach(b=>b.classList.toggle('in',inCircle(EVENTS.find(e=>e.m==b.dataset.town))))};
+ mp.onpointerup=mp.onpointercancel=()=>{if(d&&moved){st.n=12;st.n2=6;keep();draw()}d=null};
+ mp.addEventListener('click',e=>{const b=e.target.closest('.dot');if(b&&!moved){const m=b.dataset.town;settle(m);[...document.querySelectorAll('.dot')].find(q=>q.dataset.town==m)?.focus({preventScroll:true})}moved=false});
+ mp.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k&&e.target==mp){e.preventDefault();const E=eye(),K=scale(),[u,v]=uv(E.la,E.lo);slide(u+k[0]*40/K,v+k[1]*40/K);keep();draw()}})}
+const ICON={pin:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',map:'<svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>',list:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4z"/></svg>'};
+function draw(){const x=t(),f=st.f,p=st.prof,mapOn=st.view=='map';document.documentElement.lang=st.lang;
+ drawNear();drawSent();$('proto').textContent=x.proto;$('q').placeholder=x.q;$('q').setAttribute('aria-label',x.q);if($('q').value!==f.q)$('q').value=f.q;
+ const nf=f.lng.length+(f.free?1:0);$('fb').textContent=x.fil+(nf?` (${nf})`:'');
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==st.lang));
+ $('cue').innerHTML=`<b>${x.cue[0]}</b>${x.cue[1]}`;$('view').innerHTML=mapOn?ICON.list+x.lst:ICON.map+x.map;
+ const sum=p&&[x.w[p.who],...(p.who=='fam'?p.ages.map(i=>BANDS[i].join('-')+' '+x.yr):[]),...p.ter.map(c=>x.ter[c]),...p.cats.map(c=>x.cat[c]),...p.lng.map(c=>x.lng[c]),...(p.bud!='x'?[x.b[p.bud]]:[])].join(' · ');
+ $('me').innerHTML=`<p><b>${p?x.me2:x.me0}</b>${esc(p?sum:x.me1)}</p><button class="btn" data-prof>${p?x.ed:x.mk}</button>`;
+ $('tabs').innerHTML=x.t.map((l,i)=>`<button data-tab="${i}" aria-pressed="${st.tab==i}">${l}${i==2&&st.favs.length?` (${st.favs.length})`:''}</button>`).join('');
+ $('foot').innerHTML=`<div><h2>${x.fh}</h2><p>${x.f1}</p><p><a href="https://datos.gob.es/en/catalogo/a16003011-agenda-cultural-proximos-eventos1" target="_blank" rel="noopener">Open Data Euskadi: Kulturklik</a></p><p>${x.f2}</p></div><div><h2>${x.fh2}</h2><p>${x.f3(EVENTS.length)}</p><p>${x.pha}</p><p>${x.f4}</p></div>`;
+ cards()}
+const dlg=$('dlg'),X=()=>`<button class="close" data-close aria-label="${t().close}">×</button>`;
+const show=h=>{const y=dlg.open?dlg.scrollTop:0;dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=y};
+const field=(l,a,o,sel)=>`<fieldset><legend>${l}</legend><div class="opts">${o.map(([v,n])=>chip(a,v,n,sel(v))).join('')}</div></fieldset>`;
+function detail(id){const e=EVENTS.find(v=>v.id==id),x=t();if(!e)return;openId=id;const o=st.lang=='eu'?e.ou:e.oe,tk=e.b;
+ show(`${X()}<div class="pic">${pic(e)}</div><div class="sheet"><span class="sm">${x.cat[e.c]}</span><h2>${esc(e.t[st.lang])}</h2><p>${esc(e.d[st.lang])}</p><dl><dt>${x.dt.when}</dt><dd>${e.s==e.e?when(e):`${dm(e.s)} – ${dm(e.e)}${e.h?' · '+e.h:''}`}</dd><dt>${x.dt.where}</dt><dd>${esc((st.lang=='eu'?e.ve:e.v)?(st.lang=='eu'?e.ve:e.v)+', ':'')}${esc(town(e))} (${x.ter[e.p]})${nearOn()&&Math.round(dist(e))?', '+x.away(Math.round(dist(e))):''}</dd><dt>${x.dt.price}</dt><dd>${esc(e.pr||price(e))}</dd><dt>${x.dt.age}</dt><dd>${ageTxt(e)||x.noage}</dd><dt>${x.dt.lang}</dt><dd>${e.L.map(l=>x.lng[l]).join(' / ')||x.nolang}</dd></dl>${e.s!=e.e?`<p class="sm">${x.multi}</p>`:''}<div class="cite"><p><b>${x.src}:</b> <a href="${esc(srcUrl(e))}" target="_blank" rel="noopener">${esc(e.sn.replace(/^www\.|\/$/g,''))}</a></p><p>${x.via} <a href="https://datos.gob.es/en/catalogo/a16003011-agenda-cultural-proximos-eventos1" target="_blank" rel="noopener">Open Data Euskadi</a>, CC BY 4.0. ${e.u?`${x.upd} ${dmy(e.u)}.`:''}</p></div><p class="sm">${x.sum}</p>${o?`<details><summary>${x.orig}</summary><blockquote lang="${st.lang=='eu'?'eu':'es'}">${esc(o)}</blockquote></details>`:''}<p class="sm">${x.phn} ${credit(e,x.phs)}, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, ${x.phc}.</p><div class="end"><a class="btn" href="${esc(srcUrl(e))}" target="_blank" rel="noopener">${x.go}</a>${tk&&tk!=srcUrl(e)?`<a class="btn alt" href="${esc(tk)}" target="_blank" rel="noopener">${x.tk}</a>`:''}</div></div>`)}
+function filters(){const x=t(),f=st.f;openId='#f';show(`${X()}<div class="sheet"><h2>${x.fil}</h2>${field(x.where,'fter',ents(x.ter),v=>f.ter.includes(v))}${field(x.famf,'ffam',[['fam',x.famo],['duo',x.duoF]],v=>f.who==v)}${field(x.price,'ffree',[['1',x.freeo]],()=>f.free)}${field(x.inl,'flng',ents(x.lng),v=>f.lng.includes(v))}${field(x.like,'fcat',ents(x.cat),v=>f.cats.includes(v))}<fieldset><legend><label for="from">${x.from}</label></legend><input type="date" id="from" min="${today()}" value="${f.date=='from'?f.from:''}"></fieldset><div class="end"><button class="btn" data-close>${x.show(x.n(list().length))}</button><button class="btn alt" data-clear>${x.clear}</button></div></div>`)}
+function profile(){const x=t(),p=draft;openId='#p';show(`${X()}<div class="sheet"><h2>${st.prof?x.me2:x.mk}</h2><p class="sm">${x.emptyAll} ${x.priv}</p>${field(x.who,'pwho',ents(x.w),v=>p.who==v)}${p.who=='fam'?field(x.ages,'pages',BANDS.map((b,i)=>[i,b.join('-')+' '+x.yr]),v=>p.ages.includes(v)):''}${field(x.where,'pter',ents(x.ter),v=>p.ter.includes(v))}${field(x.like,'pcats',ents(x.cat),v=>p.cats.includes(v))}${field(x.inl,'plng',ents(x.lng),v=>p.lng.includes(v))}${field(x.bud,'pbud',[['x',x.b.x],['0',x.b[0]],['10',x.b[10]]],v=>p.bud==v)}<div class="end"><button class="btn" data-psave>${x.save}</button>${st.prof?`<button class="btn alt" data-pdel>${x.del}</button>`:''}</div></div>`)}
+const tog=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
+const refocus=b=>{const k=Object.keys(b.dataset)[0],s=`[data-${k}="${CSS.escape(b.dataset[k])}"]`;(dlg.open?dlg:document).querySelector(s)?.focus({preventScroll:true})};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===dlg){dlg.close();return}if(!b)return;const d=b.dataset,f=st.f;
+ if('close' in d){dlg.close();return}
+ if(d.open){detail(d.open);return}
+ if(b.id=='fb'){filters();return}
+ if('prof' in d){draft=structuredClone(st.prof||{who:'fam',ages:[],ter:[],cats:[],lng:[],bud:'x'});profile();return}
+ if('more' in d){st.n+=12;cards();return}
+ if('more2' in d){st.n2+=12;cards();return}
+ if('jump' in d){$('long')?.scrollIntoView({block:'start'});return}
+ if(d.town)return;
+ if(b.id=='nb'){if(st.near){st.near=false;keep();draw()}else goNear();return}
+ if(b.id=='view'){st.view=st.view=='map'?'list':'map';st.n=12;st.n2=6;draw();$(st.view=='map'?'place':'tabs').scrollIntoView({block:'start'});return}
+ if(d.lang)st.lang=d.lang;
+ else if(d.fav){tog(st.favs,d.fav);keep();draw();refocus(b);return}
+ else if(d.day){const off=f.date=='day'&&f.from==d.day;f.date=off?'all':'day';f.from=off?'':d.day;st.n=12;st.n2=6}
+ else if(d.tab){st.tab=+d.tab;st.n=12,st.n2=6;if(st.tab==1&&!st.prof){draft={who:'fam',ages:[],ter:[],cats:[],lng:[],bud:'x'};st.tab=0;profile();return}}
+ else if(d.rm){if(Array.isArray(f[d.rm]))tog(f[d.rm],d.v);else f[d.rm]=false}
+ else if('noff' in d)st.near=false;
+ else if(d.wide)st.km=+d.wide;
+ else if('clear' in d){st.f=F0();st.near=false;if(dlg.open)filters()}
+ else if(d.fter||d.flng||d.fcat||d.ffam||d.ffree){if(d.fter){st.near=false;tog(f.ter,d.fter)}if(d.flng)tog(f.lng,d.flng);if(d.fcat)tog(f.cats,d.fcat);if(d.ffam)f.who=f.who==d.ffam?'':d.ffam;if(d.ffree)f.free=!f.free;st.n=12,st.n2=6;filters();refocus(b)}
+ else if(d.pwho||d.pages||d.pter||d.pcats||d.plng||d.pbud){const p=draft;if(d.pwho)p.who=d.pwho;if(d.pages)tog(p.ages,+d.pages);if(d.pter)tog(p.ter,d.pter);if(d.pcats)tog(p.cats,d.pcats);if(d.plng)tog(p.lng,d.plng);if(d.pbud)p.bud=d.pbud;profile();refocus(b);return}
+ else if('psave' in d){st.prof=draft;st.tab=1;st.n=12,st.n2=6;dlg.close();keep();draw();$('me').scrollIntoView({block:'start'});return}
+ else if('pdel' in d){st.prof=null;st.tab=0;dlg.close()}
+ else return;
+ keep();draw();if(!dlg.open)refocus(b)});
+$('q').addEventListener('input',e=>{st.f.q=e.target.value;st.n=12,st.n2=6;cards()});
+$('q').addEventListener('keydown',e=>{if(e.key=='Enter')e.target.blur()});
+dlg.addEventListener('change',e=>{if(e.target.id=='from'){st.f.from=e.target.value;st.f.date=e.target.value?'from':'all';draw();filters()}});
+dlg.addEventListener('close',()=>{openId=null});
+const boot=s=>{if(s?.f)st={...st,...s,f:{...F0(),...s.f,who:s.f.who??(s.f.fam?'fam':'')}};draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
