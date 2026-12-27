@@ -245,10 +245,13 @@ function cards(){const x=t(),f=st.f,r=list(),mapOn=st.view=='map',nr=nearOn();
 function drawDays(){const x=t(),f=st.f,r=list({...f,date:'all',from:''}).filter(single),ds=Array.from({length:28},(_,i)=>day(i)),n=ds.map(d=>r.filter(e=>e.s==d).length),m=Math.max(1,...n),[a,b]=range(f),el=$('days'),sl=el.scrollLeft;
  el.setAttribute('aria-label',x.dl);el.innerHTML=ds.map((d,i)=>`<button data-day="${d}" class="${f.date!='all'&&d>=a&&d<=b?'on':''}" aria-pressed="${a==b&&a==d}" aria-label="${x.dayn(wd(d)+' '+dm(d),n[i])}"><i><u style="height:${n[i]/m*100}%"></u></i>${wd(d)}<b>${+d.slice(8)}</b>${M[st.lang].split(' ')[+d.slice(5,7)-1]}</button>`).join('');el.scrollLeft=sl}
 /* ---------- sentence ---------- */
+const options=(e,h,v)=>{if(e.list_!==h){e.innerHTML=h;e.list_=h}if(e.value!==v)e.value=v};
 function drawSent(){const x=t(),f=st.f,extra=(n,v)=>n>1?[['multi',v]]:[];
  const pend=st.near&&!st.eye,ters=[...(nearOn()?[['on',x.snear(st.km,eyeName())]]:[]),...ents(x.st).sort((a,b)=>(b[0]=='near')-(a[0]=='near')).filter(([k])=>k!='near'||!nearOn())];const o={who:[Object.entries(x.sw),f.who],when:[[...Object.entries(x.sd),...(f.date=='day'?[['day',x.sday(f.from)]]:f.date=='from'?[['from',x.sfrom(f.from)]]:[])],f.date],ter:[[...ters,...extra(f.ter.length,x.sm[0])],nearOn()?'on':pend?'near':f.ter.length>1?'multi':f.ter[0]||''],cat:[[...Object.entries(x.sc),...extra(f.cats.length,x.sm[1])],f.cats.length>1?'multi':f.cats[0]||'']};
- $('sent').innerHTML=x.S.map((p,i)=>i%2?`<span class="glue"><span class="slot"><span aria-hidden="true">${esc((o[p][0].find(([v])=>v==o[p][1])||['',''])[1])}</span><select id="s-${p}" aria-label="${x.sl[['who','when','ter','cat'].indexOf(p)]}">${o[p][0].map(([v,l])=>`<option value="${v}"${v==o[p][1]?' selected':''}>${esc(l)}</option>`).join('')}</select></span>${/^[,.]/.test(x.S[i+1])?x.S[i+1][0]:''}</span>`:i?p.replace(/^[,.]/,''):p).join('')}
-$('sent').addEventListener('change',ev=>{const v=ev.target.value,f=st.f,id=ev.target.id;if(v=='multi')return;if(id=='s-who')f.who=v;if(id=='s-when'){f.date=v;if(v!='day'&&v!='from')f.from=''}if(id=='s-ter'){if(v=='on')return;if(v=='near'){goNear();return}st.near=false;f.ter=v?[v]:[]}if(id=='s-cat')f.cats=v?[v]:[];st.n=12;st.n2=6;keep();draw();$(id).focus({preventScroll:true})});
+ /* The lists stay in place and are never focused from code: an iPhone opens a list again when it is replaced and focused. */
+ if($('sent').dataset.l!=st.lang){$('sent').dataset.l=st.lang;$('sent').innerHTML=x.S.map((p,i)=>i%2?`<span class="glue"><span class="slot"><span aria-hidden="true"></span><select id="s-${p}" aria-label="${x.sl[['who','when','ter','cat'].indexOf(p)]}"></select></span>${/^[,.]/.test(x.S[i+1])?x.S[i+1][0]:''}</span>`:i?p.replace(/^[,.]/,''):p).join('')}
+ for(const k in o){const e=$('s-'+k),[l,v]=o[k];options(e,l.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''),v);e.previousSibling.textContent=(l.find(([w])=>w==v)||['',''])[1]}}
+$('sent').addEventListener('change',ev=>{const v=ev.target.value,f=st.f,id=ev.target.id;if(v=='multi')return;if(id=='s-who')f.who=v;if(id=='s-when'){f.date=v;if(v!='day'&&v!='from')f.from=''}if(id=='s-ter'){if(v=='on')return;if(v=='near'){goNear();return}st.near=false;f.ter=v?[v]:[]}if(id=='s-cat')f.cats=v?[v]:[];st.n=12;st.n2=6;keep();draw()});
 /* ---------- map: the circle stays, the map moves ---------- */
 const R=120,scale=()=>R*111.2/eye().km,xy=(e,K)=>uv(e.la,e.lo).map(n=>n*K);
 const COAST=[[43.6,-9],[43.45,-4.6],[43.38,-3.9],[43.36,-3.15],[43.33,-3.04],[43.41,-2.95],[43.454,-2.752],[43.363,-2.5],[43.31,-2.25],[43.287,-2.17],[43.325,-1.985],[43.39,-1.79],[43.483,-1.565],[43.64,-1.45],[44.4,-1.27],[45.6,-1.1],[52,-1]];
@@ -261,17 +264,17 @@ const lim=(n,a,b)=>Math.max(a,Math.min(b,n));
 /* Moving the map leaves the town behind and measures from the new centre. */
 const slide=(u,v)=>{if(!nearOn()){st.km=eye().km}st.near=true;st.f.ter=[];st.eye={la:lim(43.2-v,42.2,43.8),lo:lim(u/.73-2,-3.4,-.7),m:''}};
 const settle=m=>{const v=TOWNS.find(t=>t[1]==m);if(!v)return;st.eye={la:v[3],lo:v[4],m};st.near=true;st.f.ter=[];st.n=12;st.n2=6;keep();draw()};
-const goNear=()=>{st.near=true;st.f.ter=[];st.n=12;st.n2=6;keep();draw();$('near').scrollIntoView({block:'center'});if(!st.eye)$('ctr').focus({preventScroll:true})};
+const goNear=()=>{st.near=true;st.f.ter=[];st.n=12;st.n2=6;keep();draw();$('near').scrollIntoView({block:'center'})};
 function drawNear(){const x=t(),on=nearOn(),mapOn=st.view=='map',i=KMS.indexOf(eye().km);$('near').hidden=!st.near&&!mapOn;$('map').hidden=!mapOn;
  $('nb').innerHTML=ICON.pin+x.nb;$('nb').setAttribute('aria-pressed',st.near);
  document.querySelector('[for=ctr]').textContent=x.ctr;document.querySelector('[for=km] span').textContent=x.rad;$('kmo').textContent=on?st.km+' km':'';$('km').value=on?i:KMS.indexOf(st.km);$('km').disabled=!on;$('km').setAttribute('aria-valuetext',st.km+' km');
- const nm=v=>town1({m:v[1],me:v[2]});$('ctr').innerHTML=`<option value="">${on&&!st.eye.m?x.pt:on&&st.eye.m=='@'?x.me9:x.pick}</option>`+ents(x.ter).map(([p,l])=>`<optgroup label="${esc(l)}">${TOWNS.filter(v=>v[0]==p).map(v=>[v[1],nm(v)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([v,n])=>`<option value="${esc(v)}"${on&&v==st.eye.m?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+ const nm=v=>town1({m:v[1],me:v[2]});options($('ctr'),`<option value="">${on&&!st.eye.m?x.pt:on&&st.eye.m=='@'?x.me9:x.pick}</option>`+ents(x.ter).map(([p,l])=>`<optgroup label="${esc(l)}">${TOWNS.filter(v=>v[0]==p).map(v=>[v[1],nm(v)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</optgroup>`).join(''),on&&st.eye.m!='@'?st.eye.m:'');
  $('loc').hidden=!canLoc;$('loc').textContent=x.loc;
  $('hint').textContent=(mapOn?x.hmap+' ':on?'':x.ask1+' ')+x.hint}
 /* Only on a site of its own: inside another page's frame the browser refuses the location. */
 const canLoc=self===top&&'geolocation'in navigator&&isSecureContext;
 $('loc').addEventListener('click',()=>navigator.geolocation.getCurrentPosition(p=>{st.eye={la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2),m:'@'};st.near=true;st.f.ter=[];keep();draw()},()=>{$('hint').textContent=t().locx},{timeout:12000,maximumAge:600000}));
-$('ctr').addEventListener('change',e=>{settle(e.target.value);$('ctr').focus({preventScroll:true})});
+$('ctr').addEventListener('change',e=>{settle(e.target.value)});
 $('km').addEventListener('input',e=>{st.km=KMS[+e.target.value];$('kmo').textContent=st.km+' km';e.target.setAttribute('aria-valuetext',st.km+' km');st.n=12;st.n2=6;drawSent();cards()});
 $('km').addEventListener('change',keep);
 {const mp=$('map');let d=null,moved=false;
